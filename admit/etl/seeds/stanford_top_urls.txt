@@ -1,0 +1,5 @@
+# Top Stanford URLs from cache (manually curated for demo)
+https://www.gsb.stanford.edu/programs/mba/admission
+https://gradadmissions.stanford.edu/explore-programs
+https://engineering.stanford.edu/admission-aid
+https://law.stanford.edu/apply

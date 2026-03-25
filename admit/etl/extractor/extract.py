@@ -17,8 +17,14 @@ import sys
 # Add parent directory to Python path for imports
 sys.path.append(str(Path(__file__).parent.parent.parent))
 from schemas.requirements import (
-    ExtractedRequirements, ParsedSegment, ExtractionResult,
-    ProgramInfo, Audit, Provenance, Citation, CitationKind
+    ExtractedRequirements,
+    ParsedSegment,
+    ExtractionResult,
+    ProgramInfo,
+    Audit,
+    Provenance,
+    Citation,
+    CitationKind,
 )
 
 logger = structlog.get_logger()
@@ -35,10 +41,10 @@ class LLMExtractor:
         self.anthropic_client = None
 
         # Model settings
-        self.openai_model = self.config.get('openai_model', 'gpt-4-turbo-preview')
-        self.anthropic_model = self.config.get('anthropic_model', 'claude-3-sonnet-20240229')
-        self.temperature = self.config.get('temperature', 0.1)
-        self.max_tokens = self.config.get('max_tokens', 4000)
+        self.openai_model = self.config.get("openai_model", "gpt-4-turbo-preview")
+        self.anthropic_model = self.config.get("anthropic_model", "claude-3-sonnet-20240229")
+        self.temperature = self.config.get("temperature", 0.1)
+        self.max_tokens = self.config.get("max_tokens", 4000)
 
         # Load JSON schema
         self.json_schema = self._load_json_schema()
@@ -50,13 +56,16 @@ class LLMExtractor:
     def _load_json_schema(self) -> Dict[str, Any]:
         """Load the JSON schema for validation"""
         try:
-            schema_path = Path(__file__).parent.parent.parent / 'schemas' / 'requirements.schema.json'
-            with open(schema_path, 'r') as f:
+            schema_path = (
+                Path(__file__).parent.parent.parent / "schemas" / "requirements.schema.json"
+            )
+            with open(schema_path, "r") as f:
                 return json.load(f)
         except Exception as e:
             logger.error("Failed to load JSON schema", error=str(e))
             # Fallback to generating schema
             from schemas.requirements import generate_json_schema
+
             return generate_json_schema()
 
     def _load_system_prompt(self) -> str:
@@ -188,15 +197,12 @@ Contact: gradschool@university.edu
     ]
   }
 }
-                """
+                """,
             }
         ]
 
     async def extract_requirements(
-        self,
-        segments: List[ParsedSegment],
-        program_info: ProgramInfo,
-        provider: str = "openai"
+        self, segments: List[ParsedSegment], program_info: ProgramInfo, provider: str = "openai"
     ) -> ExtractionResult:
         """
         Main extraction method
@@ -210,10 +216,12 @@ Contact: gradschool@university.edu
             ExtractionResult with extracted requirements
         """
         start_time = time.time()
-        logger.info("Starting LLM extraction",
-                   provider=provider,
-                   program=program_info.program_name,
-                   segments=len(segments))
+        logger.info(
+            "Starting LLM extraction",
+            provider=provider,
+            program=program_info.program_name,
+            segments=len(segments),
+        )
 
         try:
             # Prepare context from segments
@@ -246,13 +254,15 @@ Contact: gradschool@university.edu
                 model_used=self.openai_model if provider == "openai" else self.anthropic_model,
                 extraction_confidence=confidence,
                 processing_time_seconds=processing_time,
-                token_usage=token_usage
+                token_usage=token_usage,
             )
 
-            logger.info("LLM extraction completed",
-                       provider=provider,
-                       confidence=confidence,
-                       processing_time=processing_time)
+            logger.info(
+                "LLM extraction completed",
+                provider=provider,
+                confidence=confidence,
+                processing_time=processing_time,
+            )
 
             return result
 
@@ -270,17 +280,17 @@ Contact: gradschool@university.edu
             model=self.openai_model,
             messages=[
                 {"role": "system", "content": self.system_prompt},
-                {"role": "user", "content": user_prompt}
+                {"role": "user", "content": user_prompt},
             ],
             temperature=self.temperature,
             max_tokens=self.max_tokens,
-            response_format={"type": "json_object"}  # Enforce JSON output
+            response_format={"type": "json_object"},  # Enforce JSON output
         )
 
         token_usage = {
             "prompt_tokens": response.usage.prompt_tokens,
             "completion_tokens": response.usage.completion_tokens,
-            "total_tokens": response.usage.total_tokens
+            "total_tokens": response.usage.total_tokens,
         }
 
         return response.choices[0].message.content, token_usage
@@ -292,22 +302,22 @@ Contact: gradschool@university.edu
             self.anthropic_client = anthropic.AsyncAnthropic()
 
         # Anthropic doesn't have built-in JSON mode, so we need to be explicit
-        json_instruction = "\n\nIMPORTANT: Respond ONLY with valid JSON. No explanatory text before or after."
+        json_instruction = (
+            "\n\nIMPORTANT: Respond ONLY with valid JSON. No explanatory text before or after."
+        )
 
         message = await self.anthropic_client.messages.create(
             model=self.anthropic_model,
             max_tokens=self.max_tokens,
             temperature=self.temperature,
             system=self.system_prompt,
-            messages=[
-                {"role": "user", "content": user_prompt + json_instruction}
-            ]
+            messages=[{"role": "user", "content": user_prompt + json_instruction}],
         )
 
         token_usage = {
             "prompt_tokens": message.usage.input_tokens,
             "completion_tokens": message.usage.output_tokens,
-            "total_tokens": message.usage.input_tokens + message.usage.output_tokens
+            "total_tokens": message.usage.input_tokens + message.usage.output_tokens,
         }
 
         return message.content[0].text, token_usage
@@ -370,10 +380,7 @@ Use null for missing or unclear information.
         return program_context
 
     def _parse_and_validate_response(
-        self,
-        raw_response: str,
-        program_info: ProgramInfo,
-        segments: List[ParsedSegment]
+        self, raw_response: str, program_info: ProgramInfo, segments: List[ParsedSegment]
     ) -> ExtractedRequirements:
         """Parse LLM response and validate against schema"""
         try:
@@ -389,14 +396,11 @@ Use null for missing or unclear information.
                 response_data["audit"] = {
                     "last_verified_at": "2024-01-01T00:00:00Z",
                     "confidence": 0.5,
-                    "extraction_method": "llm"
+                    "extraction_method": "llm",
                 }
 
             if "provenance" not in response_data:
-                response_data["provenance"] = {
-                    "source_url": program_info.website,
-                    "citations": []
-                }
+                response_data["provenance"] = {"source_url": program_info.website, "citations": []}
 
             # Create and validate the model
             extracted_requirements = ExtractedRequirements.model_validate(response_data)
@@ -413,9 +417,7 @@ Use null for missing or unclear information.
             return self._create_fallback_requirements(program_info, segments)
 
     def _create_fallback_requirements(
-        self,
-        program_info: ProgramInfo,
-        segments: List[ParsedSegment]
+        self, program_info: ProgramInfo, segments: List[ParsedSegment]
     ) -> ExtractedRequirements:
         """Create minimal fallback requirements when extraction fails"""
         from datetime import datetime
@@ -424,16 +426,13 @@ Use null for missing or unclear information.
             program=program_info,
             term_name="Fall",
             term_year=2026,
-            provenance=Provenance(
-                source_url=program_info.website,
-                citations=[]
-            ),
+            provenance=Provenance(source_url=program_info.website, citations=[]),
             audit=Audit(
                 last_verified_at=datetime.now(),
                 confidence=0.1,  # Low confidence for fallback
                 extraction_method="fallback",
-                notes="LLM extraction failed, using minimal fallback"
-            )
+                notes="LLM extraction failed, using minimal fallback",
+            ),
         )
 
     def _score_segment_relevance(self, text: str) -> float:
@@ -443,11 +442,20 @@ Use null for missing or unclear information.
 
         # High-value keywords
         high_value_keywords = [
-            'toefl', 'ielts', 'duolingo', 'english proficiency',
-            'gre', 'gmat', 'lsat', 'mcat',
-            'application deadline', 'deadline',
-            'admission requirements', 'requirements',
-            'application fee', 'fee'
+            "toefl",
+            "ielts",
+            "duolingo",
+            "english proficiency",
+            "gre",
+            "gmat",
+            "lsat",
+            "mcat",
+            "application deadline",
+            "deadline",
+            "admission requirements",
+            "requirements",
+            "application fee",
+            "fee",
         ]
 
         for keyword in high_value_keywords:
@@ -456,9 +464,15 @@ Use null for missing or unclear information.
 
         # Medium-value keywords
         medium_value_keywords = [
-            'graduate', 'masters', 'phd', 'doctoral',
-            'recommendation', 'transcript', 'gpa',
-            'international', 'visa'
+            "graduate",
+            "masters",
+            "phd",
+            "doctoral",
+            "recommendation",
+            "transcript",
+            "gpa",
+            "international",
+            "visa",
         ]
 
         for keyword in medium_value_keywords:
@@ -467,18 +481,17 @@ Use null for missing or unclear information.
 
         # Numeric patterns (often important for requirements)
         import re
-        if re.search(r'\b\d{3,4}\b', text):  # Test scores, codes
+
+        if re.search(r"\b\d{3,4}\b", text):  # Test scores, codes
             score += 1.0
 
-        if re.search(r'\$\d+', text):  # Fees
+        if re.search(r"\$\d+", text):  # Fees
             score += 1.0
 
         return score
 
     def _calculate_extraction_confidence(
-        self,
-        requirements: ExtractedRequirements,
-        segments: List[ParsedSegment]
+        self, requirements: ExtractedRequirements, segments: List[ParsedSegment]
     ) -> float:
         """Calculate confidence score based on extraction completeness"""
         confidence = 0.5  # Base confidence
@@ -519,7 +532,7 @@ async def main():
         program_name="Master of Science in Computer Science",
         degree="MS",
         track="Full-Time",
-        website="https://test.edu/cs/ms"
+        website="https://test.edu/cs/ms",
     )
 
     # Mock segments
@@ -537,14 +550,14 @@ async def main():
             - Statement of Purpose required
             - Application deadline: December 1, 2025
             - Application fee: $125""",
-            context_tags=['requirements']
+            context_tags=["requirements"],
         )
     ]
 
     # Test extraction
     extractor = LLMExtractor()
 
-    if os.getenv('OPENAI_API_KEY'):
+    if os.getenv("OPENAI_API_KEY"):
         print("Testing OpenAI extraction...")
         result = await extractor.extract_requirements(segments, program_info, "openai")
         print(f"Extracted requirements with confidence: {result.extraction_confidence}")

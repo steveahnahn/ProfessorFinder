@@ -1,0 +1,35 @@
+# Proven URLs generated from cache
+# Generated: 2025-09-26T00:00:08.646390
+# Institution: Stanford University
+# Total URLs: 28
+
+
+# Stanford University
+https://gradadmissions.stanford.edu/explore-programs  # Discovered via stanford pilot run
+https://engineering.stanford.edu/admission-aid  # Discovered via stanford pilot run
+http://facts.stanford.edu/academics/undergraduate  # Discovered via stanford pilot run
+https://admission.stanford.edu  # Discovered via stanford pilot run
+https://www.stanford.edu/admission  # Discovered via stanford pilot run
+https://gradadmissions.stanford.edu  # Discovered via stanford pilot run
+https://law.stanford.edu/apply  # Discovered via stanford pilot run
+https://ed.stanford.edu  # Discovered via stanford pilot run
+https://law.stanford.edu/education/degrees  # Discovered via stanford pilot run
+https://law.stanford.edu  # Discovered via stanford pilot run
+https://engineering.stanford.edu  # Discovered via stanford pilot run
+http://scpd.stanford.edu  # Discovered via stanford pilot run
+https://www.stanford.edu/law  # Discovered via stanford pilot run
+https://www.stanford.edu/list/research  # Discovered via stanford pilot run
+http://med.stanford.edu/education  # Discovered via stanford pilot run
+https://med.stanford.edu  # Discovered via stanford pilot run
+https://www.stanford.edu/research  # Discovered via stanford pilot run
+http://med.stanford.edu  # Discovered via stanford pilot run
+https://www.stanford.edu/academics  # Discovered via stanford pilot run
+http://engineering.stanford.edu  # Discovered via stanford pilot run
+https://www.stanford.edu/faculty-staff-gateway  # Discovered via stanford pilot run
+https://news.stanford.edu/features/research-at-stanford  # Discovered via stanford pilot run
+https://www.stanford.edu/academics/schools  # Discovered via stanford pilot run
+http://vpge.stanford.edu  # Discovered via stanford pilot run
+https://www.gsb.stanford.edu  # Discovered via stanford pilot run
+http://www.gsb.stanford.edu/exed  # Discovered via stanford pilot run
+https://openfacultypositions.stanford.edu  # Discovered via stanford pilot run
+https://law.stanford.edu/education/executive-education  # Discovered via stanford pilot run

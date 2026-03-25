@@ -22,12 +22,13 @@ logger = structlog.get_logger()
 @dataclass
 class SegmentationConfig:
     """Configuration for HTML segmentation"""
+
     max_segment_length: int = 2000  # Max characters per segment
-    min_segment_length: int = 50    # Min characters to keep segment
+    min_segment_length: int = 50  # Min characters to keep segment
     preserve_structure: bool = True  # Keep heading hierarchy
-    extract_tables: bool = True     # Extract tables separately
-    extract_lists: bool = True      # Extract lists separately
-    noise_removal: bool = True      # Remove navigation, footer, etc.
+    extract_tables: bool = True  # Extract tables separately
+    extract_lists: bool = True  # Extract lists separately
+    noise_removal: bool = True  # Remove navigation, footer, etc.
 
 
 class HTMLSegmenter:
@@ -38,40 +39,86 @@ class HTMLSegmenter:
 
         # Keywords that indicate admissions-related content
         self.admissions_keywords = {
-            'high_priority': {
-                'toefl', 'ielts', 'duolingo', 'english proficiency',
-                'gre', 'gmat', 'lsat', 'mcat',
-                'application deadline', 'deadline', 'due date',
-                'admission requirements', 'requirements',
-                'application fee', 'fee',
-                'letters of recommendation', 'recommendation',
-                'statement of purpose', 'personal statement',
-                'transcript', 'gpa'
+            "high_priority": {
+                "toefl",
+                "ielts",
+                "duolingo",
+                "english proficiency",
+                "gre",
+                "gmat",
+                "lsat",
+                "mcat",
+                "application deadline",
+                "deadline",
+                "due date",
+                "admission requirements",
+                "requirements",
+                "application fee",
+                "fee",
+                "letters of recommendation",
+                "recommendation",
+                "statement of purpose",
+                "personal statement",
+                "transcript",
+                "gpa",
             },
-            'medium_priority': {
-                'graduate', 'masters', 'phd', 'doctoral',
-                'apply', 'application', 'admissions',
-                'program', 'degree',
-                'international students', 'visa',
-                'fall', 'spring', 'summer', 'semester'
+            "medium_priority": {
+                "graduate",
+                "masters",
+                "phd",
+                "doctoral",
+                "apply",
+                "application",
+                "admissions",
+                "program",
+                "degree",
+                "international students",
+                "visa",
+                "fall",
+                "spring",
+                "summer",
+                "semester",
             },
-            'context_keywords': {
-                'eligibility', 'prerequisite', 'background',
-                'contact', 'email', 'phone', 'office',
-                'academic', 'research', 'thesis'
-            }
+            "context_keywords": {
+                "eligibility",
+                "prerequisite",
+                "background",
+                "contact",
+                "email",
+                "phone",
+                "office",
+                "academic",
+                "research",
+                "thesis",
+            },
         }
 
         # CSS selectors for noise removal
         self.noise_selectors = [
-            'nav', 'header', 'footer', 'aside',
-            '.navigation', '.nav', '.menu',
-            '.sidebar', '.breadcrumb', '.breadcrumbs',
-            '.social', '.share', '.sharing',
-            '.advertisement', '.ad', '.ads',
-            '#header', '#footer', '#nav', '#navigation',
-            '#sidebar', '#menu',
-            '.cookie-banner', '.cookie-notice'
+            "nav",
+            "header",
+            "footer",
+            "aside",
+            ".navigation",
+            ".nav",
+            ".menu",
+            ".sidebar",
+            ".breadcrumb",
+            ".breadcrumbs",
+            ".social",
+            ".share",
+            ".sharing",
+            ".advertisement",
+            ".ad",
+            ".ads",
+            "#header",
+            "#footer",
+            "#nav",
+            "#navigation",
+            "#sidebar",
+            "#menu",
+            ".cookie-banner",
+            ".cookie-notice",
         ]
 
     def segment_html(self, html_content: str, source_url: str) -> List[ParsedSegment]:
@@ -88,7 +135,7 @@ class HTMLSegmenter:
         logger.info("Starting HTML segmentation", url=source_url)
 
         # Parse HTML
-        soup = BeautifulSoup(html_content, 'lxml')
+        soup = BeautifulSoup(html_content, "lxml")
 
         # Remove noise
         if self.config.noise_removal:
@@ -112,10 +159,12 @@ class HTMLSegmenter:
         # Filter and prioritize segments
         filtered_segments = self._filter_and_prioritize(segments)
 
-        logger.info("HTML segmentation completed",
-                   url=source_url,
-                   total_segments=len(segments),
-                   filtered_segments=len(filtered_segments))
+        logger.info(
+            "HTML segmentation completed",
+            url=source_url,
+            total_segments=len(segments),
+            filtered_segments=len(filtered_segments),
+        )
 
         return filtered_segments
 
@@ -123,7 +172,7 @@ class HTMLSegmenter:
         """Remove navigation, footer, and other noise elements"""
         for selector in self.noise_selectors:
             try:
-                if selector.startswith('.') or selector.startswith('#'):
+                if selector.startswith(".") or selector.startswith("#"):
                     # CSS class or ID selector
                     elements = soup.select(selector)
                 else:
@@ -136,15 +185,17 @@ class HTMLSegmenter:
                 logger.debug("Error removing noise element", selector=selector, error=str(e))
 
         # Remove script and style tags
-        for element in soup(['script', 'style', 'meta', 'link']):
+        for element in soup(["script", "style", "meta", "link"]):
             element.decompose()
 
-    def _extract_heading_sections(self, soup: BeautifulSoup, source_url: str) -> List[ParsedSegment]:
+    def _extract_heading_sections(
+        self, soup: BeautifulSoup, source_url: str
+    ) -> List[ParsedSegment]:
         """Extract content organized by headings"""
         segments = []
 
         # Find all headings
-        headings = soup.find_all(['h1', 'h2', 'h3', 'h4', 'h5', 'h6'])
+        headings = soup.find_all(["h1", "h2", "h3", "h4", "h5", "h6"])
 
         for heading in headings:
             # Get heading text
@@ -160,7 +211,7 @@ class HTMLSegmenter:
             for sibling in heading.next_siblings:
                 if isinstance(sibling, Tag):
                     # Stop at next heading of same or higher level
-                    if sibling.name and sibling.name.startswith('h'):
+                    if sibling.name and sibling.name.startswith("h"):
                         sibling_level = int(sibling.name[1])
                         if sibling_level <= heading_level:
                             break
@@ -186,7 +237,7 @@ class HTMLSegmenter:
                     kind=CitationKind.HTML,
                     selector=xpath_selector,
                     text=full_text,
-                    context_tags=[heading.name, 'section']
+                    context_tags=[heading.name, "section"],
                 )
 
                 segments.append(segment)
@@ -197,13 +248,13 @@ class HTMLSegmenter:
         """Extract table content with structure preserved"""
         segments = []
 
-        tables = soup.find_all('table')
+        tables = soup.find_all("table")
 
         for i, table in enumerate(tables):
             # Extract table structure
             table_data = self._parse_table_structure(table)
 
-            if not table_data['rows'] or len(str(table_data)) < self.config.min_segment_length:
+            if not table_data["rows"] or len(str(table_data)) < self.config.min_segment_length:
                 continue
 
             # Find table context (preceding heading or caption)
@@ -219,7 +270,7 @@ class HTMLSegmenter:
                 kind=CitationKind.HTML,
                 selector=xpath_selector,
                 text=table_text,
-                context_tags=['table', 'structured_data']
+                context_tags=["table", "structured_data"],
             )
 
             segments.append(segment)
@@ -230,15 +281,15 @@ class HTMLSegmenter:
         """Extract list content (ul, ol)"""
         segments = []
 
-        lists = soup.find_all(['ul', 'ol'])
+        lists = soup.find_all(["ul", "ol"])
 
         for list_elem in lists:
             # Skip if nested inside a table (already captured)
-            if list_elem.find_parent('table'):
+            if list_elem.find_parent("table"):
                 continue
 
             # Extract list items
-            list_items = list_elem.find_all('li', recursive=False)
+            list_items = list_elem.find_all("li", recursive=False)
 
             if not list_items:
                 continue
@@ -250,7 +301,7 @@ class HTMLSegmenter:
                 if item_text:
                     list_text_parts.append(f"• {item_text}")
 
-            list_text = '\n'.join(list_text_parts)
+            list_text = "\n".join(list_text_parts)
 
             if len(list_text) >= self.config.min_segment_length:
                 # Find context (preceding heading)
@@ -268,7 +319,7 @@ class HTMLSegmenter:
                     kind=CitationKind.HTML,
                     selector=xpath_selector,
                     text=full_text,
-                    context_tags=[list_elem.name, 'list']
+                    context_tags=[list_elem.name, "list"],
                 )
 
                 segments.append(segment)
@@ -279,11 +330,11 @@ class HTMLSegmenter:
         """Extract standalone paragraph content"""
         segments = []
 
-        paragraphs = soup.find_all('p')
+        paragraphs = soup.find_all("p")
 
         for paragraph in paragraphs:
             # Skip if already captured in heading sections or tables
-            if paragraph.find_parent(['table', 'nav', 'header', 'footer']):
+            if paragraph.find_parent(["table", "nav", "header", "footer"]):
                 continue
 
             para_text = self._clean_text(paragraph.get_text())
@@ -296,7 +347,7 @@ class HTMLSegmenter:
                     kind=CitationKind.HTML,
                     selector=xpath_selector,
                     text=para_text,
-                    context_tags=['paragraph']
+                    context_tags=["paragraph"],
                 )
 
                 segments.append(segment)
@@ -309,28 +360,28 @@ class HTMLSegmenter:
         rows = []
 
         # Find header row
-        header_row = table.find('tr')
+        header_row = table.find("tr")
         if header_row:
-            for th in header_row.find_all(['th', 'td']):
+            for th in header_row.find_all(["th", "td"]):
                 headers.append(self._clean_text(th.get_text()))
 
         # Find data rows
-        all_rows = table.find_all('tr')
+        all_rows = table.find_all("tr")
         data_rows = all_rows[1:] if headers else all_rows
 
         for row in data_rows:
             cells = []
-            for td in row.find_all(['td', 'th']):
+            for td in row.find_all(["td", "th"]):
                 cells.append(self._clean_text(td.get_text()))
 
             if cells:  # Only add non-empty rows
                 rows.append(cells)
 
         return {
-            'headers': headers,
-            'rows': rows,
-            'row_count': len(rows),
-            'col_count': len(headers) if headers else (len(rows[0]) if rows else 0)
+            "headers": headers,
+            "rows": rows,
+            "row_count": len(rows),
+            "col_count": len(headers) if headers else (len(rows[0]) if rows else 0),
         }
 
     def _format_table_as_text(self, table_data: Dict[str, Any], context: str = "") -> str:
@@ -342,16 +393,16 @@ class HTMLSegmenter:
             lines.append("")
 
         # Add headers
-        if table_data['headers']:
-            lines.append("HEADERS: " + " | ".join(table_data['headers']))
+        if table_data["headers"]:
+            lines.append("HEADERS: " + " | ".join(table_data["headers"]))
             lines.append("-" * 50)
 
         # Add rows
-        for i, row in enumerate(table_data['rows'][:10]):  # Limit to 10 rows
-            if table_data['headers'] and len(row) == len(table_data['headers']):
+        for i, row in enumerate(table_data["rows"][:10]):  # Limit to 10 rows
+            if table_data["headers"] and len(row) == len(table_data["headers"]):
                 # Format as key-value pairs
                 row_parts = []
-                for header, cell in zip(table_data['headers'], row):
+                for header, cell in zip(table_data["headers"], row):
                     if cell.strip():
                         row_parts.append(f"{header}: {cell}")
                 lines.append(" | ".join(row_parts))
@@ -359,24 +410,24 @@ class HTMLSegmenter:
                 # Format as simple row
                 lines.append(" | ".join(row))
 
-        if len(table_data['rows']) > 10:
+        if len(table_data["rows"]) > 10:
             lines.append(f"... and {len(table_data['rows']) - 10} more rows")
 
-        return '\n'.join(lines)
+        return "\n".join(lines)
 
     def _find_table_context(self, table: Tag) -> str:
         """Find contextual information for a table"""
         # Check for caption
-        caption = table.find('caption')
+        caption = table.find("caption")
         if caption:
             return self._clean_text(caption.get_text())
 
         # Check for preceding heading
         for sibling in table.previous_siblings:
             if isinstance(sibling, Tag):
-                if sibling.name and sibling.name.startswith('h'):
+                if sibling.name and sibling.name.startswith("h"):
                     return self._clean_text(sibling.get_text())
-                elif sibling.name == 'p':
+                elif sibling.name == "p":
                     text = self._clean_text(sibling.get_text())
                     if len(text) < 200:  # Short descriptive paragraph
                         return text
@@ -388,9 +439,9 @@ class HTMLSegmenter:
         # Check for preceding heading or paragraph
         for sibling in list_elem.previous_siblings:
             if isinstance(sibling, Tag):
-                if sibling.name and sibling.name.startswith('h'):
+                if sibling.name and sibling.name.startswith("h"):
                     return self._clean_text(sibling.get_text())
-                elif sibling.name == 'p':
+                elif sibling.name == "p":
                     text = self._clean_text(sibling.get_text())
                     if len(text) < 300:  # Short descriptive paragraph
                         return text
@@ -411,7 +462,7 @@ class HTMLSegmenter:
                 if text:
                     text_parts.append(text)
 
-        return '\n\n'.join(text_parts)
+        return "\n\n".join(text_parts)
 
     def _clean_text(self, text: str) -> str:
         """Clean and normalize text"""
@@ -419,11 +470,11 @@ class HTMLSegmenter:
             return ""
 
         # Remove extra whitespace
-        text = ' '.join(text.split())
+        text = " ".join(text.split())
 
         # Remove common artifacts
-        text = re.sub(r'\s+', ' ', text)
-        text = re.sub(r'[\r\n]+', '\n', text)
+        text = re.sub(r"\s+", " ", text)
+        text = re.sub(r"[\r\n]+", "\n", text)
 
         return text.strip()
 
@@ -434,7 +485,7 @@ class HTMLSegmenter:
             parts = []
 
             current = element
-            while current and hasattr(current, 'name') and current.name != '[document]':
+            while current and hasattr(current, "name") and current.name != "[document]":
                 tag = current.name
 
                 # Add index if there are multiple similar siblings
@@ -479,25 +530,25 @@ class HTMLSegmenter:
         score = 0.0
 
         # High priority keywords
-        for keyword in self.admissions_keywords['high_priority']:
+        for keyword in self.admissions_keywords["high_priority"]:
             if keyword in text_lower:
                 score += 2.0
 
         # Medium priority keywords
-        for keyword in self.admissions_keywords['medium_priority']:
+        for keyword in self.admissions_keywords["medium_priority"]:
             if keyword in text_lower:
                 score += 1.0
 
         # Context keywords
-        for keyword in self.admissions_keywords['context_keywords']:
+        for keyword in self.admissions_keywords["context_keywords"]:
             if keyword in text_lower:
                 score += 0.5
 
         # Bonus for numeric patterns (scores, dates, codes)
-        if re.search(r'\b\d{3,4}\b', text):  # 3-4 digit numbers (test scores, codes)
+        if re.search(r"\b\d{3,4}\b", text):  # 3-4 digit numbers (test scores, codes)
             score += 1.0
 
-        if re.search(r'\b\d+\s*(?:months?|years?|days?)\b', text):  # Time periods
+        if re.search(r"\b\d+\s*(?:months?|years?|days?)\b", text):  # Time periods
             score += 0.5
 
         # Length penalty for very short segments
@@ -552,4 +603,5 @@ async def main():
 
 if __name__ == "__main__":
     import asyncio
+
     asyncio.run(main())

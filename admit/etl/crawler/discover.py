@@ -25,6 +25,7 @@ logger = structlog.get_logger()
 @dataclass
 class DiscoveryConfig:
     """Configuration for URL discovery"""
+
     max_concurrent: int = 5
     request_timeout: int = 30
     max_urls_per_site: int = 200  # Increased to find more schools/departments
@@ -44,81 +45,76 @@ class UniversityDiscovery:
 
         # Comprehensive patterns for nested discovery (University → School → Department → Program)
         self.admissions_patterns = {
-            'url_patterns': [
+            "url_patterns": [
                 # Direct admissions
-                r'.*admissions?.*',
-                r'.*graduate.*admissions?.*',
-                r'.*apply.*',
-                r'.*requirements.*',
-
+                r".*admissions?.*",
+                r".*graduate.*admissions?.*",
+                r".*apply.*",
+                r".*requirements.*",
                 # Program levels
-                r'.*masters?.*',
-                r'.*phd.*',
-                r'.*doctoral.*',
-                r'.*mba.*',
-                r'.*programs?.*',
-                r'.*degrees?.*',
-
+                r".*masters?.*",
+                r".*phd.*",
+                r".*doctoral.*",
+                r".*mba.*",
+                r".*programs?.*",
+                r".*degrees?.*",
                 # School/College level patterns
-                r'.*school.*of.*engineering.*',
-                r'.*college.*of.*engineering.*',
-                r'.*engineering.*school.*',
-                r'.*school.*of.*business.*',
-                r'.*business.*school.*',
-                r'.*school.*of.*medicine.*',
-                r'.*medical.*school.*',
-                r'.*law.*school.*',
-                r'.*school.*of.*law.*',
-                r'.*arts.*sciences.*',
-                r'.*liberal.*arts.*',
-
+                r".*school.*of.*engineering.*",
+                r".*college.*of.*engineering.*",
+                r".*engineering.*school.*",
+                r".*school.*of.*business.*",
+                r".*business.*school.*",
+                r".*school.*of.*medicine.*",
+                r".*medical.*school.*",
+                r".*law.*school.*",
+                r".*school.*of.*law.*",
+                r".*arts.*sciences.*",
+                r".*liberal.*arts.*",
                 # Department level patterns
-                r'.*computer.*science.*',
-                r'.*electrical.*engineering.*',
-                r'.*mechanical.*engineering.*',
-                r'.*biomedical.*engineering.*',
-                r'.*civil.*engineering.*',
-                r'.*chemical.*engineering.*',
-                r'.*mathematics.*',
-                r'.*physics.*',
-                r'.*chemistry.*',
-                r'.*biology.*',
-                r'.*psychology.*',
-                r'.*economics.*',
-                r'.*statistics.*',
-                r'.*data.*science.*',
-
+                r".*computer.*science.*",
+                r".*electrical.*engineering.*",
+                r".*mechanical.*engineering.*",
+                r".*biomedical.*engineering.*",
+                r".*civil.*engineering.*",
+                r".*chemical.*engineering.*",
+                r".*mathematics.*",
+                r".*physics.*",
+                r".*chemistry.*",
+                r".*biology.*",
+                r".*psychology.*",
+                r".*economics.*",
+                r".*statistics.*",
+                r".*data.*science.*",
                 # Academic structure
-                r'.*academics.*',
-                r'.*departments.*',
-                r'.*schools.*',
-                r'.*colleges.*',
-                r'.*faculty.*',
-                r'.*research.*',
-                r'.*graduate.*school.*'
+                r".*academics.*",
+                r".*departments.*",
+                r".*schools.*",
+                r".*colleges.*",
+                r".*faculty.*",
+                r".*research.*",
+                r".*graduate.*school.*",
             ],
-            'text_patterns': [
+            "text_patterns": [
                 # Admissions keywords
-                r'\bgraduate\s+admissions?\b',
-                r'\bapplication\s+requirements?\b',
-                r'\btoefl\b',
-                r'\bgre\b',
-                r'\bgmat\b',
-                r'\bapplication\s+deadline\b',
-                r'\bapply\s+now\b',
-                r'\bmasters?\s+programs?\b',
-                r'\bphd\s+programs?\b',
-
+                r"\bgraduate\s+admissions?\b",
+                r"\bapplication\s+requirements?\b",
+                r"\btoefl\b",
+                r"\bgre\b",
+                r"\bgmat\b",
+                r"\bapplication\s+deadline\b",
+                r"\bapply\s+now\b",
+                r"\bmasters?\s+programs?\b",
+                r"\bphd\s+programs?\b",
                 # School/Department structure
-                r'\bschool\s+of\s+engineering\b',
-                r'\bengineering\s+school\b',
-                r'\bcomputer\s+science\s+department\b',
-                r'\bdepartment\s+of\s+computer\s+science\b',
-                r'\bcs\s+department\b',
-                r'\bgraduate\s+programs\b',
-                r'\bacademic\s+departments\b',
-                r'\bschools\s+and\s+colleges\b'
-            ]
+                r"\bschool\s+of\s+engineering\b",
+                r"\bengineering\s+school\b",
+                r"\bcomputer\s+science\s+department\b",
+                r"\bdepartment\s+of\s+computer\s+science\b",
+                r"\bcs\s+department\b",
+                r"\bgraduate\s+programs\b",
+                r"\bacademic\s+departments\b",
+                r"\bschools\s+and\s+colleges\b",
+            ],
         }
 
     async def __aenter__(self):
@@ -127,9 +123,7 @@ class UniversityDiscovery:
         timeout = aiohttp.ClientTimeout(total=self.config.request_timeout)
 
         self.session = aiohttp.ClientSession(
-            connector=connector,
-            timeout=timeout,
-            headers={'User-Agent': self.config.user_agent}
+            connector=connector, timeout=timeout, headers={"User-Agent": self.config.user_agent}
         )
         return self
 
@@ -185,9 +179,11 @@ class UniversityDiscovery:
         # Filter and prioritize URLs
         filtered_urls = self.filter_and_prioritize_urls(list(all_urls), institution_url)
 
-        logger.info("URL discovery completed",
-                   total_discovered=len(all_urls),
-                   filtered_count=len(filtered_urls))
+        logger.info(
+            "URL discovery completed",
+            total_discovered=len(all_urls),
+            filtered_count=len(filtered_urls),
+        )
 
         return filtered_urls
 
@@ -203,7 +199,7 @@ class UniversityDiscovery:
             self.robots_cache[domain] = True
             return True
 
-        robots_url = urljoin(base_url, '/robots.txt')
+        robots_url = urljoin(base_url, "/robots.txt")
 
         try:
             async with self.semaphore:
@@ -222,18 +218,21 @@ class UniversityDiscovery:
 
                         for line in robots_lines:
                             line = line.strip()
-                            if line.startswith('User-agent:'):
-                                ua = line.split(':', 1)[1].strip()
-                                user_agent_section = ua == '*' or 'bot' in ua.lower()
-                            elif line.startswith('Disallow:') and user_agent_section:
-                                disallow_path = line.split(':', 1)[1].strip()
+                            if line.startswith("User-agent:"):
+                                ua = line.split(":", 1)[1].strip()
+                                user_agent_section = ua == "*" or "bot" in ua.lower()
+                            elif line.startswith("Disallow:") and user_agent_section:
+                                disallow_path = line.split(":", 1)[1].strip()
                                 disallow_patterns.append(disallow_path)
 
                         # Check if our paths are disallowed
-                        test_paths = ['/graduate', '/admissions', '/apply']
+                        test_paths = ["/graduate", "/admissions", "/apply"]
                         allowed = not any(
-                            any(test_path.startswith(pattern.rstrip('*'))
-                                for pattern in disallow_patterns if pattern)
+                            any(
+                                test_path.startswith(pattern.rstrip("*"))
+                                for pattern in disallow_patterns
+                                if pattern
+                            )
                             for test_path in test_paths
                         )
                     else:
@@ -249,9 +248,9 @@ class UniversityDiscovery:
     async def discover_from_sitemap(self, base_url: str) -> Set[str]:
         """Discover URLs from sitemap.xml"""
         sitemap_urls = {
-            urljoin(base_url, '/sitemap.xml'),
-            urljoin(base_url, '/sitemap_index.xml'),
-            urljoin(base_url, '/sitemap/sitemap.xml')
+            urljoin(base_url, "/sitemap.xml"),
+            urljoin(base_url, "/sitemap_index.xml"),
+            urljoin(base_url, "/sitemap/sitemap.xml"),
         }
 
         discovered_urls = set()
@@ -285,17 +284,17 @@ class UniversityDiscovery:
             root = ET.fromstring(content)
 
             # Check for sitemap index
-            sitemap_ns = {'s': 'http://www.sitemaps.org/schemas/sitemap/0.9'}
+            sitemap_ns = {"s": "http://www.sitemaps.org/schemas/sitemap/0.9"}
 
             # Look for <sitemap> entries (sitemap index)
-            sitemaps = root.findall('.//s:sitemap/s:loc', sitemap_ns)
+            sitemaps = root.findall(".//s:sitemap/s:loc", sitemap_ns)
             if sitemaps:
                 for sitemap in sitemaps:
                     if sitemap.text:
                         urls.append(sitemap.text)
 
             # Look for <url> entries (regular sitemap)
-            url_entries = root.findall('.//s:url/s:loc', sitemap_ns)
+            url_entries = root.findall(".//s:url/s:loc", sitemap_ns)
             for url_entry in url_entries:
                 if url_entry.text:
                     urls.append(url_entry.text)
@@ -319,27 +318,33 @@ class UniversityDiscovery:
 
             # Parse HTML for links
             from bs4 import BeautifulSoup
-            soup = BeautifulSoup(content, 'html.parser')
+
+            soup = BeautifulSoup(content, "html.parser")
 
             # Find all links
-            for link in soup.find_all('a', href=True):
-                href = link['href']
+            for link in soup.find_all("a", href=True):
+                href = link["href"]
                 absolute_url = urljoin(base_url, href)
 
                 # Filter for same domain and admissions-related
-                if self.is_same_domain(absolute_url, base_url) and self.is_admissions_related_url(absolute_url):
+                if self.is_same_domain(absolute_url, base_url) and self.is_admissions_related_url(
+                    absolute_url
+                ):
                     discovered_urls.add(absolute_url)
 
                 # Also check link text for admissions keywords
                 link_text = link.get_text().lower()
-                if any(re.search(pattern, link_text) for pattern in self.admissions_patterns['text_patterns']):
+                if any(
+                    re.search(pattern, link_text)
+                    for pattern in self.admissions_patterns["text_patterns"]
+                ):
                     absolute_url = urljoin(base_url, href)
                     if self.is_same_domain(absolute_url, base_url):
                         discovered_urls.add(absolute_url)
 
             # Limit to prevent runaway discovery
             if len(discovered_urls) > self.config.max_urls_per_site:
-                discovered_urls = set(list(discovered_urls)[:self.config.max_urls_per_site])
+                discovered_urls = set(list(discovered_urls)[: self.config.max_urls_per_site])
 
         except Exception as e:
             logger.warning("Failed to discover from homepage", url=base_url, error=str(e))
@@ -350,85 +355,81 @@ class UniversityDiscovery:
         """Try comprehensive URL patterns for schools, departments, and programs"""
         common_paths = [
             # General admissions
-            '/graduate',
-            '/graduate-admissions',
-            '/admissions',
-            '/admissions/graduate',
-            '/apply',
-            '/apply/graduate',
-            '/academics/graduate',
-            '/programs/graduate',
-            '/graduate-school',
-            '/grad',
-            '/graduate-programs',
-            '/future-students/graduate',
-
+            "/graduate",
+            "/graduate-admissions",
+            "/admissions",
+            "/admissions/graduate",
+            "/apply",
+            "/apply/graduate",
+            "/academics/graduate",
+            "/programs/graduate",
+            "/graduate-school",
+            "/grad",
+            "/graduate-programs",
+            "/future-students/graduate",
             # School/College level URLs
-            '/schools',
-            '/colleges',
-            '/academics',
-            '/academics/schools',
-            '/academics/colleges',
-            '/schools-colleges',
-            '/school-of-engineering',
-            '/engineering',
-            '/engineering-school',
-            '/college-of-engineering',
-            '/school-of-business',
-            '/business-school',
-            '/business',
-            '/graduate-school-of-business',
-            '/school-of-medicine',
-            '/medical-school',
-            '/medicine',
-            '/law-school',
-            '/school-of-law',
-            '/law',
-            '/arts-sciences',
-            '/liberal-arts',
-            '/school-of-arts-sciences',
-
+            "/schools",
+            "/colleges",
+            "/academics",
+            "/academics/schools",
+            "/academics/colleges",
+            "/schools-colleges",
+            "/school-of-engineering",
+            "/engineering",
+            "/engineering-school",
+            "/college-of-engineering",
+            "/school-of-business",
+            "/business-school",
+            "/business",
+            "/graduate-school-of-business",
+            "/school-of-medicine",
+            "/medical-school",
+            "/medicine",
+            "/law-school",
+            "/school-of-law",
+            "/law",
+            "/arts-sciences",
+            "/liberal-arts",
+            "/school-of-arts-sciences",
             # Department level URLs - Engineering
-            '/computer-science',
-            '/cs',
-            '/dept/computer-science',
-            '/departments/computer-science',
-            '/csd',
-            '/electrical-engineering',
-            '/ee',
-            '/mechanical-engineering',
-            '/me',
-            '/civil-engineering',
-            '/ce',
-            '/chemical-engineering',
-            '/cheme',
-            '/biomedical-engineering',
-            '/bme',
-
+            "/computer-science",
+            "/cs",
+            "/dept/computer-science",
+            "/departments/computer-science",
+            "/csd",
+            "/electrical-engineering",
+            "/ee",
+            "/mechanical-engineering",
+            "/me",
+            "/civil-engineering",
+            "/ce",
+            "/chemical-engineering",
+            "/cheme",
+            "/biomedical-engineering",
+            "/bme",
             # Department level URLs - Other fields
-            '/mathematics',
-            '/math',
-            '/physics',
-            '/chemistry',
-            '/biology',
-            '/psychology',
-            '/economics',
-            '/econ',
-            '/statistics',
-            '/stats',
-            '/data-science',
-
+            "/mathematics",
+            "/math",
+            "/physics",
+            "/chemistry",
+            "/biology",
+            "/psychology",
+            "/economics",
+            "/econ",
+            "/statistics",
+            "/stats",
+            "/data-science",
             # Academic structure URLs
-            '/departments',
-            '/academic-departments',
-            '/graduate-programs',
-            '/graduate-degrees',
-            '/masters-programs',
-            '/doctoral-programs',
-            '/phd-programs',
-            '/research',
-            '/faculty',
-            '/programs-of-study'
+            "/departments",
+            "/academic-departments",
+            "/graduate-programs",
+            "/graduate-degrees",
+            "/masters-programs",
+            "/doctoral-programs",
+            "/phd-programs",
+            "/research",
+            "/faculty",
+            "/programs-of-study",
         ]
 
         candidate_urls = []
@@ -464,9 +465,10 @@ class UniversityDiscovery:
         key_pages = []
         for url in found_urls:
             url_lower = url.lower()
-            if any(key_indicator in url_lower for key_indicator in [
-                'schools', 'academics', 'colleges', 'departments'
-            ]):
+            if any(
+                key_indicator in url_lower
+                for key_indicator in ["schools", "academics", "colleges", "departments"]
+            ):
                 key_pages.append(url)
 
         logger.info("Found key pages for recursive discovery", count=len(key_pages))
@@ -483,20 +485,33 @@ class UniversityDiscovery:
 
                 # Parse HTML for links
                 from bs4 import BeautifulSoup
-                soup = BeautifulSoup(content, 'html.parser')
+
+                soup = BeautifulSoup(content, "html.parser")
 
                 # Find all links on this key page
-                for link in soup.find_all('a', href=True):
-                    href = link['href']
+                for link in soup.find_all("a", href=True):
+                    href = link["href"]
                     link_text = link.get_text().lower()
 
                     # Look for school/department keywords in link text
-                    if any(keyword in link_text for keyword in [
-                        'engineering', 'business', 'medicine', 'medical', 'law', 'education',
-                        'computer science', 'mathematics', 'physics', 'chemistry', 'biology'
-                    ]):
+                    if any(
+                        keyword in link_text
+                        for keyword in [
+                            "engineering",
+                            "business",
+                            "medicine",
+                            "medical",
+                            "law",
+                            "education",
+                            "computer science",
+                            "mathematics",
+                            "physics",
+                            "chemistry",
+                            "biology",
+                        ]
+                    ):
                         # Make absolute URL
-                        if href.startswith('http'):
+                        if href.startswith("http"):
                             absolute_url = href
                         else:
                             absolute_url = urljoin(key_page, href)
@@ -504,7 +519,12 @@ class UniversityDiscovery:
                         # Check if it's a valid school/department URL
                         if self.is_same_domain(absolute_url, base_url):
                             discovered_urls.add(absolute_url)
-                            logger.debug("Found recursive URL", parent=key_page, discovered=absolute_url, text=link_text[:50])
+                            logger.debug(
+                                "Found recursive URL",
+                                parent=key_page,
+                                discovered=absolute_url,
+                                text=link_text[:50],
+                            )
 
                 await asyncio.sleep(self.config.delay_between_requests)
 
@@ -513,7 +533,9 @@ class UniversityDiscovery:
 
         return discovered_urls
 
-    async def discover_multilevel_structure(self, base_url: str, found_school_urls: Set[str]) -> Set[str]:
+    async def discover_multilevel_structure(
+        self, base_url: str, found_school_urls: Set[str]
+    ) -> Set[str]:
         """
         Multi-level discovery: Use found school URLs to discover departments within them
         OPTIMIZED: Parallel processing + priority-based + chunked
@@ -524,9 +546,18 @@ class UniversityDiscovery:
         school_urls = []
         for url in found_school_urls:
             url_lower = url.lower()
-            if any(school_indicator in url_lower for school_indicator in [
-                'school', 'college', 'engineering', 'business', 'medicine', 'law', 'arts'
-            ]):
+            if any(
+                school_indicator in url_lower
+                for school_indicator in [
+                    "school",
+                    "college",
+                    "engineering",
+                    "business",
+                    "medicine",
+                    "law",
+                    "arts",
+                ]
+            ):
                 school_urls.append(url)
 
         if not school_urls:
@@ -535,8 +566,8 @@ class UniversityDiscovery:
         logger.info("Found potential school URLs for multilevel discovery", count=len(school_urls))
 
         # PRIORITY-BASED: Start with common directory patterns, then CRAWL them dynamically
-        high_priority_patterns = ['/programs', '/admissions', '/graduate', '/apply']
-        low_priority_patterns = ['/departments', '/academics', '/degrees']
+        high_priority_patterns = ["/programs", "/admissions", "/graduate", "/apply"]
+        low_priority_patterns = ["/departments", "/academics", "/degrees"]
 
         # CHUNKED PROCESSING: Limit concurrent requests to prevent timeout
         max_concurrent_multilevel = min(3, len(school_urls))  # Max 3 schools at once
@@ -552,18 +583,31 @@ class UniversityDiscovery:
                     candidate_url = urljoin(school_url, pattern)
 
                     async with semaphore_multilevel:
-                        async with self.session.head(candidate_url, allow_redirects=True, timeout=aiohttp.ClientTimeout(total=10)) as response:
+                        async with self.session.head(
+                            candidate_url,
+                            allow_redirects=True,
+                            timeout=aiohttp.ClientTimeout(total=10),
+                        ) as response:
                             if response.status == 200:
                                 final_url = str(response.url)
                                 if self.is_same_domain(final_url, base_url):
-                                    logger.debug("Found multilevel URL", parent=school_url, discovered=final_url)
+                                    logger.debug(
+                                        "Found multilevel URL",
+                                        parent=school_url,
+                                        discovered=final_url,
+                                    )
                                     return final_url
 
                         # Shorter delay for multilevel
                         await asyncio.sleep(0.3)
 
                 except Exception as e:
-                    logger.debug("Failed multilevel test", school=school_url, pattern=pattern, error=str(e)[:50])
+                    logger.debug(
+                        "Failed multilevel test",
+                        school=school_url,
+                        pattern=pattern,
+                        error=str(e)[:50],
+                    )
 
                 return None
 
@@ -576,16 +620,25 @@ class UniversityDiscovery:
                     school_discoveries.add(result)
 
                     # DYNAMIC CRAWLING: If we found a directory page, crawl it for more links
-                    if any(directory in result.lower() for directory in ['/programs', '/departments', '/academics']):
+                    if any(
+                        directory in result.lower()
+                        for directory in ["/programs", "/departments", "/academics"]
+                    ):
                         try:
                             crawled_links = await self._crawl_directory_page(result)
                             school_discoveries.update(crawled_links)
-                            logger.debug("Dynamic crawling found links", parent=result, count=len(crawled_links))
+                            logger.debug(
+                                "Dynamic crawling found links",
+                                parent=result,
+                                count=len(crawled_links),
+                            )
                         except Exception as e:
                             logger.debug("Crawling failed", url=result, error=str(e)[:50])
 
             # ALWAYS test low priority patterns too - we want ALL the information
-            low_priority_tasks = [test_pattern(pattern) for pattern in low_priority_patterns]  # Test ALL patterns
+            low_priority_tasks = [
+                test_pattern(pattern) for pattern in low_priority_patterns
+            ]  # Test ALL patterns
             low_results = await asyncio.gather(*low_priority_tasks, return_exceptions=True)
 
             for result in low_results:
@@ -593,11 +646,18 @@ class UniversityDiscovery:
                     school_discoveries.add(result)
 
                     # DYNAMIC CRAWLING for low priority results too
-                    if any(directory in result.lower() for directory in ['/programs', '/departments', '/academics']):
+                    if any(
+                        directory in result.lower()
+                        for directory in ["/programs", "/departments", "/academics"]
+                    ):
                         try:
                             crawled_links = await self._crawl_directory_page(result)
                             school_discoveries.update(crawled_links)
-                            logger.debug("Dynamic crawling found links", parent=result, count=len(crawled_links))
+                            logger.debug(
+                                "Dynamic crawling found links",
+                                parent=result,
+                                count=len(crawled_links),
+                            )
                         except Exception as e:
                             logger.debug("Crawling failed", url=result, error=str(e)[:50])
 
@@ -606,7 +666,11 @@ class UniversityDiscovery:
         # PARALLEL SCHOOL PROCESSING: Process multiple schools simultaneously
         school_tasks = [discover_school_departments(school_url) for school_url in school_urls]
 
-        logger.info("Starting parallel multilevel discovery", schools=len(school_urls), max_concurrent=max_concurrent_multilevel)
+        logger.info(
+            "Starting parallel multilevel discovery",
+            schools=len(school_urls),
+            max_concurrent=max_concurrent_multilevel,
+        )
 
         try:
             # NO TIMEOUT - let it run until complete to get ALL the information
@@ -637,11 +701,12 @@ class UniversityDiscovery:
                     content = await response.text()
 
             from bs4 import BeautifulSoup
-            soup = BeautifulSoup(content, 'html.parser')
+
+            soup = BeautifulSoup(content, "html.parser")
 
             # Find all links on the directory page
-            for link in soup.find_all('a', href=True):
-                href = link['href']
+            for link in soup.find_all("a", href=True):
+                href = link["href"]
                 absolute_url = urljoin(directory_url, href)
 
                 # Only include links from same domain
@@ -651,27 +716,52 @@ class UniversityDiscovery:
                 link_text = link.get_text().lower().strip()
 
                 # Look for program/department related links dynamically
-                if any(keyword in link_text for keyword in [
-                    'program', 'degree', 'master', 'phd', 'doctoral', 'mba', 'admission',
-                    'apply', 'requirements', 'department', 'school', 'msx', 'executive'
-                ]):
+                if any(
+                    keyword in link_text
+                    for keyword in [
+                        "program",
+                        "degree",
+                        "master",
+                        "phd",
+                        "doctoral",
+                        "mba",
+                        "admission",
+                        "apply",
+                        "requirements",
+                        "department",
+                        "school",
+                        "msx",
+                        "executive",
+                    ]
+                ):
                     discovered.add(absolute_url)
-                    logger.debug("Crawled directory link", parent=directory_url, found=absolute_url, text=link_text[:50])
+                    logger.debug(
+                        "Crawled directory link",
+                        parent=directory_url,
+                        found=absolute_url,
+                        text=link_text[:50],
+                    )
 
                     # If this looks like a program page, try to find its admission page
-                    if any(term in link_text for term in ['program', 'degree', 'master', 'phd', 'mba']) and not any(term in absolute_url.lower() for term in ['admission', 'apply']):
+                    if any(
+                        term in link_text for term in ["program", "degree", "master", "phd", "mba"]
+                    ) and not any(term in absolute_url.lower() for term in ["admission", "apply"]):
                         admission_variants = [
-                            absolute_url.rstrip('/') + '/admission',
-                            absolute_url.rstrip('/') + '/admissions',
-                            absolute_url.rstrip('/') + '/apply',
-                            absolute_url.rstrip('/') + '/requirements'
+                            absolute_url.rstrip("/") + "/admission",
+                            absolute_url.rstrip("/") + "/admissions",
+                            absolute_url.rstrip("/") + "/apply",
+                            absolute_url.rstrip("/") + "/requirements",
                         ]
                         for variant in admission_variants:
                             try:
                                 async with self.session.head(variant, timeout=5) as resp:
                                     if resp.status == 200:
                                         discovered.add(variant)
-                                        logger.debug("Found admission page", program=absolute_url, admission=variant)
+                                        logger.debug(
+                                            "Found admission page",
+                                            program=absolute_url,
+                                            admission=variant,
+                                        )
                                         break  # Only add the first working variant
                             except:
                                 pass
@@ -686,8 +776,7 @@ class UniversityDiscovery:
         url_lower = url.lower()
 
         return any(
-            re.search(pattern, url_lower)
-            for pattern in self.admissions_patterns['url_patterns']
+            re.search(pattern, url_lower) for pattern in self.admissions_patterns["url_patterns"]
         )
 
     def is_same_domain(self, url: str, base_url: str) -> bool:
@@ -701,20 +790,21 @@ class UniversityDiscovery:
 
         # For universities, accept school subdomains
         # e.g., engineering.stanford.edu for stanford.edu
-        if base_domain.startswith('www.'):
+        if base_domain.startswith("www."):
             base_domain = base_domain[4:]  # Remove www.
 
-        if url_domain.startswith('www.'):
+        if url_domain.startswith("www."):
             url_domain = url_domain[4:]  # Remove www.
 
         # Accept subdomains of the main university domain
-        if url_domain.endswith('.' + base_domain):
+        if url_domain.endswith("." + base_domain):
             return True
 
         # Also accept common university subdomain patterns
-        if base_domain in url_domain and any(school in url_domain for school in [
-            'engineering', 'business', 'law', 'medicine', 'med', 'gsb', 'ed'
-        ]):
+        if base_domain in url_domain and any(
+            school in url_domain
+            for school in ["engineering", "business", "law", "medicine", "med", "gsb", "ed"]
+        ):
             return True
 
         return False
@@ -729,14 +819,16 @@ class UniversityDiscovery:
         for url in urls:
             # Normalize URL
             parsed = urlparse(url)
-            normalized = urlunparse((
-                parsed.scheme.lower(),
-                parsed.netloc.lower(),
-                parsed.path.rstrip('/'),
-                parsed.params,
-                parsed.query,
-                None  # Remove fragment
-            ))
+            normalized = urlunparse(
+                (
+                    parsed.scheme.lower(),
+                    parsed.netloc.lower(),
+                    parsed.path.rstrip("/"),
+                    parsed.params,
+                    parsed.query,
+                    None,  # Remove fragment
+                )
+            )
 
             if normalized not in seen and self.is_same_domain(normalized, base_url):
                 clean_urls.append(normalized)
@@ -748,19 +840,19 @@ class UniversityDiscovery:
             url_lower = url.lower()
 
             # Higher priority for specific admissions terms
-            if 'graduate' in url_lower and 'admission' in url_lower:
+            if "graduate" in url_lower and "admission" in url_lower:
                 score += 100
-            elif 'graduate' in url_lower:
+            elif "graduate" in url_lower:
                 score += 50
-            elif 'admission' in url_lower:
+            elif "admission" in url_lower:
                 score += 50
 
             # Bonus for specific program types
-            if any(term in url_lower for term in ['ms', 'ma', 'phd', 'masters', 'doctoral']):
+            if any(term in url_lower for term in ["ms", "ma", "phd", "masters", "doctoral"]):
                 score += 30
 
             # Bonus for requirements/apply pages
-            if any(term in url_lower for term in ['requirements', 'apply', 'application']):
+            if any(term in url_lower for term in ["requirements", "apply", "application"]):
                 score += 40
 
             # Penalty for very long URLs (often less useful)
@@ -773,7 +865,7 @@ class UniversityDiscovery:
         prioritized_urls = sorted(clean_urls, key=priority_score, reverse=True)
 
         # Limit total URLs
-        return prioritized_urls[:self.config.max_urls_per_site]
+        return prioritized_urls[: self.config.max_urls_per_site]
 
 
 async def main():
@@ -787,7 +879,7 @@ async def main():
     test_institutions = [
         "https://www.williams.edu",
         "https://www.asu.edu",
-        "https://www.uchicago.edu"
+        "https://www.uchicago.edu",
     ]
 
     config = DiscoveryConfig(max_concurrent=3, max_urls_per_site=20)

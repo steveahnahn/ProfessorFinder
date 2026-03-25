@@ -7,14 +7,17 @@ from typing import Dict, List, Tuple
 import re
 from dataclasses import dataclass
 
+
 @dataclass
 class ExtractionCapability:
     """What we can realistically extract vs what we cannot"""
+
     field: str
     can_extract: bool
     confidence: float
     data_sources: List[str]
     challenges: List[str]
+
 
 def analyze_extraction_reality() -> Dict[str, ExtractionCapability]:
     """Honest assessment of what we can actually extract with high confidence"""
@@ -30,10 +33,9 @@ def analyze_extraction_reality() -> Dict[str, ExtractionCapability]:
                 "Bot protection on tier-1 universities",
                 "Requirements often in PDFs or JS-rendered content",
                 "Pages frequently move/change URLs",
-                "Different requirements per program within same university"
-            ]
+                "Different requirements per program within same university",
+            ],
         ),
-
         # Application Deadlines
         "deadlines": ExtractionCapability(
             field="deadlines",
@@ -44,10 +46,9 @@ def analyze_extraction_reality() -> Dict[str, ExtractionCapability]:
                 "Deadlines change every year",
                 "Multiple deadlines per program (priority, regular, etc.)",
                 "Often in academic calendars separate from requirements pages",
-                "Timezone and format variations"
-            ]
+                "Timezone and format variations",
+            ],
         ),
-
         # GRE Requirements
         "gre_status": ExtractionCapability(
             field="gre_status",
@@ -57,10 +58,9 @@ def analyze_extraction_reality() -> Dict[str, ExtractionCapability]:
             challenges=[
                 "Many programs went test-optional during COVID",
                 "Requirements differ by program track",
-                "Waiver policies are complex and conditional"
-            ]
+                "Waiver policies are complex and conditional",
+            ],
         ),
-
         # Institution Codes
         "institution_codes": ExtractionCapability(
             field="institution_codes",
@@ -70,10 +70,9 @@ def analyze_extraction_reality() -> Dict[str, ExtractionCapability]:
             challenges=[
                 "ETS redesigned their website",
                 "May require institutional access",
-                "Codes change when institutions merge/split"
-            ]
+                "Codes change when institutions merge/split",
+            ],
         ),
-
         # Program Information (Basic)
         "program_info": ExtractionCapability(
             field="program_info",
@@ -82,12 +81,13 @@ def analyze_extraction_reality() -> Dict[str, ExtractionCapability]:
             data_sources=["University course catalogs", "Department pages"],
             challenges=[
                 "Standardizing degree names across institutions",
-                "Distinguishing between tracks/concentrations"
-            ]
-        )
+                "Distinguishing between tracks/concentrations",
+            ],
+        ),
     }
 
     return capabilities
+
 
 def print_honest_assessment():
     """Print honest assessment of our extraction capabilities"""
@@ -123,7 +123,9 @@ def print_honest_assessment():
 
     print(f"  Fields we can extract: {extractable_fields}/{total_fields}")
     print(f"  Realistic confidence: {realistic_confidence:.1%}")
-    print(f"  Status: {'APPROVED' if realistic_confidence >= 0.9 else 'NEEDS_REVIEW' if realistic_confidence >= 0.5 else 'DRAFT'}")
+    print(
+        f"  Status: {'APPROVED' if realistic_confidence >= 0.9 else 'NEEDS_REVIEW' if realistic_confidence >= 0.5 else 'DRAFT'}"
+    )
 
     print(f"\n💡 RECOMMENDATIONS:")
     print("  1. Focus on fields we CAN extract reliably")
@@ -131,6 +133,7 @@ def print_honest_assessment():
     print("  3. Build manual review workflow for critical fields")
     print("  4. Partner with institutions for official data feeds")
     print("  5. Crowdsource data verification from students")
+
 
 if __name__ == "__main__":
     print_honest_assessment()

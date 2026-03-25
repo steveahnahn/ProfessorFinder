@@ -1,0 +1,20 @@
+# Stanford Graduate School of Business - MBA Program
+# This file contains seed URLs for discovering Stanford GSB MBA admissions requirements
+
+# Main MBA program page
+https://www.gsb.stanford.edu/programs/mba
+
+# Admissions overview
+https://www.gsb.stanford.edu/programs/mba/admission
+
+# Application requirements
+https://www.gsb.stanford.edu/programs/mba/admission/application-requirements
+
+# Deadlines and process
+https://www.gsb.stanford.edu/programs/mba/admission/application-process
+
+# Test requirements
+https://www.gsb.stanford.edu/programs/mba/admission/test-requirements
+
+# International applicants
+https://www.gsb.stanford.edu/programs/mba/admission/international-applicants

@@ -23,6 +23,7 @@ logger = structlog.get_logger()
 @dataclass
 class PDFExtractionConfig:
     """Configuration for PDF text extraction"""
+
     extract_tables: bool = True
     extract_images: bool = False  # For future OCR support
     min_text_length: int = 30
@@ -34,6 +35,7 @@ class PDFExtractionConfig:
 @dataclass
 class TextBlock:
     """Represents a block of text with position information"""
+
     text: str
     page_num: int
     bbox: Tuple[float, float, float, float]  # x0, y0, x1, y1
@@ -52,13 +54,29 @@ class PDFReader:
 
         # Keywords for identifying relevant content
         self.admissions_keywords = {
-            'toefl', 'ielts', 'duolingo', 'english proficiency',
-            'gre', 'gmat', 'lsat', 'mcat',
-            'admission', 'application', 'requirements',
-            'deadline', 'due date',
-            'graduate', 'masters', 'phd', 'doctoral',
-            'fee', 'cost', 'tuition',
-            'recommendation', 'transcript', 'gpa'
+            "toefl",
+            "ielts",
+            "duolingo",
+            "english proficiency",
+            "gre",
+            "gmat",
+            "lsat",
+            "mcat",
+            "admission",
+            "application",
+            "requirements",
+            "deadline",
+            "due date",
+            "graduate",
+            "masters",
+            "phd",
+            "doctoral",
+            "fee",
+            "cost",
+            "tuition",
+            "recommendation",
+            "transcript",
+            "gpa",
         }
 
     def extract_segments(self, pdf_path: str, source_url: str) -> List[ParsedSegment]:
@@ -82,9 +100,9 @@ class PDFReader:
         all_segments = pdfplumber_segments + pymupdf_segments
         filtered_segments = self._filter_and_merge_segments(all_segments)
 
-        logger.info("PDF extraction completed",
-                   path=pdf_path,
-                   total_segments=len(filtered_segments))
+        logger.info(
+            "PDF extraction completed", path=pdf_path, total_segments=len(filtered_segments)
+        )
 
         return filtered_segments
 
@@ -130,7 +148,9 @@ class PDFReader:
 
         return segments
 
-    def _extract_tables_pdfplumber(self, page, page_num: int, source_url: str) -> List[ParsedSegment]:
+    def _extract_tables_pdfplumber(
+        self, page, page_num: int, source_url: str
+    ) -> List[ParsedSegment]:
         """Extract tables using pdfplumber"""
         segments = []
 
@@ -156,14 +176,16 @@ class PDFReader:
                     line_start=1,  # Approximate
                     line_end=len(table),
                     text=table_text,
-                    context_tags=['table', f'table_{table_idx}']
+                    context_tags=["table", f"table_{table_idx}"],
                 )
 
                 segments.append(segment)
 
         return segments
 
-    def _extract_text_blocks_pdfplumber(self, page, page_num: int, source_url: str) -> List[ParsedSegment]:
+    def _extract_text_blocks_pdfplumber(
+        self, page, page_num: int, source_url: str
+    ) -> List[ParsedSegment]:
         """Extract text blocks using pdfplumber"""
         segments = []
 
@@ -185,17 +207,21 @@ class PDFReader:
                         line_start=block.line_start,
                         line_end=block.line_end,
                         text=block.text,
-                        context_tags=['text_block'] + (['heading'] if block.is_heading else [])
+                        context_tags=["text_block"] + (["heading"] if block.is_heading else []),
                     )
 
                     segments.append(segment)
 
         except Exception as e:
-            logger.warning("Failed to extract text blocks with pdfplumber", page_num=page_num, error=str(e))
+            logger.warning(
+                "Failed to extract text blocks with pdfplumber", page_num=page_num, error=str(e)
+            )
 
         return segments
 
-    def _extract_text_blocks_pymupdf(self, page, page_num: int, source_url: str) -> List[ParsedSegment]:
+    def _extract_text_blocks_pymupdf(
+        self, page, page_num: int, source_url: str
+    ) -> List[ParsedSegment]:
         """Extract text blocks using PyMuPDF"""
         segments = []
 
@@ -230,7 +256,9 @@ class PDFReader:
 
                     if len(block_text.strip()) >= self.config.min_text_length:
                         # Detect if this looks like a heading
-                        is_heading = self._detect_heading(block_text_parts[0] if block_text_parts else "")
+                        is_heading = self._detect_heading(
+                            block_text_parts[0] if block_text_parts else ""
+                        )
 
                         segment = ParsedSegment(
                             source_url=source_url,
@@ -239,13 +267,15 @@ class PDFReader:
                             line_start=block_line_start,
                             line_end=line_counter - 1,
                             text=block_text,
-                            context_tags=['text_block'] + (['heading'] if is_heading else [])
+                            context_tags=["text_block"] + (["heading"] if is_heading else []),
                         )
 
                         segments.append(segment)
 
         except Exception as e:
-            logger.warning("Failed to extract text blocks with PyMuPDF", page_num=page_num, error=str(e))
+            logger.warning(
+                "Failed to extract text blocks with PyMuPDF", page_num=page_num, error=str(e)
+            )
 
         return segments
 
@@ -255,19 +285,25 @@ class PDFReader:
             return []
 
         # Sort characters by position (top to bottom, left to right)
-        sorted_chars = sorted(chars, key=lambda c: (round(c.get('top', 0), 1), round(c.get('x0', 0), 1)))
+        sorted_chars = sorted(
+            chars, key=lambda c: (round(c.get("top", 0), 1), round(c.get("x0", 0), 1))
+        )
 
         blocks = []
         current_block_chars = []
         current_line = None
 
         for char in sorted_chars:
-            char_top = round(char.get('top', 0), 1)
+            char_top = round(char.get("top", 0), 1)
 
             # Check if we're on a new line (different y-position)
             if current_line is None or abs(char_top - current_line) > 2:  # 2 point tolerance
                 # Start new block if significant vertical gap
-                if current_block_chars and current_line is not None and abs(char_top - current_line) > 10:
+                if (
+                    current_block_chars
+                    and current_line is not None
+                    and abs(char_top - current_line) > 10
+                ):
                     # Finish current block
                     block = self._create_text_block_from_chars(current_block_chars, page_num)
                     if block:
@@ -286,27 +322,29 @@ class PDFReader:
 
         return blocks
 
-    def _create_text_block_from_chars(self, chars: List[Dict], page_num: int) -> Optional[TextBlock]:
+    def _create_text_block_from_chars(
+        self, chars: List[Dict], page_num: int
+    ) -> Optional[TextBlock]:
         """Create a TextBlock from a list of characters"""
         if not chars:
             return None
 
         # Extract text
-        text = ''.join(char.get('text', '') for char in chars).strip()
+        text = "".join(char.get("text", "") for char in chars).strip()
 
         if not text or len(text) < self.config.min_text_length:
             return None
 
         # Calculate bounding box
-        x0s = [char.get('x0', 0) for char in chars]
-        y0s = [char.get('top', 0) for char in chars]  # pdfplumber uses 'top' for y0
-        x1s = [char.get('x1', 0) for char in chars]
-        y1s = [char.get('bottom', 0) for char in chars]  # pdfplumber uses 'bottom' for y1
+        x0s = [char.get("x0", 0) for char in chars]
+        y0s = [char.get("top", 0) for char in chars]  # pdfplumber uses 'top' for y0
+        x1s = [char.get("x1", 0) for char in chars]
+        y1s = [char.get("bottom", 0) for char in chars]  # pdfplumber uses 'bottom' for y1
 
         bbox = (min(x0s), min(y0s), max(x1s), max(y1s))
 
         # Estimate font size (use most common size)
-        font_sizes = [char.get('size', 0) for char in chars if char.get('size', 0) > 0]
+        font_sizes = [char.get("size", 0) for char in chars if char.get("size", 0) > 0]
         avg_font_size = sum(font_sizes) / len(font_sizes) if font_sizes else 0
 
         # Detect heading
@@ -314,7 +352,7 @@ class PDFReader:
 
         # Estimate line numbers (simplified)
         line_start = 1  # Would need more sophisticated line tracking
-        line_end = text.count('\n') + 1
+        line_end = text.count("\n") + 1
 
         return TextBlock(
             text=text,
@@ -323,7 +361,7 @@ class PDFReader:
             line_start=line_start,
             line_end=line_end,
             font_size=avg_font_size,
-            is_heading=is_heading
+            is_heading=is_heading,
         )
 
     def _format_table_text(self, table: List[List[str]]) -> str:
@@ -361,9 +399,9 @@ class PDFReader:
 
         # Pattern-based detection
         heading_patterns = [
-            r'^[A-Z][A-Z\s]+$',  # ALL CAPS
-            r'^\d+\.\s+[A-Z]',   # 1. Title format
-            r'^[A-Z][a-z]+(\s+[A-Z][a-z]+)*$',  # Title Case
+            r"^[A-Z][A-Z\s]+$",  # ALL CAPS
+            r"^\d+\.\s+[A-Z]",  # 1. Title format
+            r"^[A-Z][a-z]+(\s+[A-Z][a-z]+)*$",  # Title Case
         ]
 
         for pattern in heading_patterns:
@@ -376,9 +414,16 @@ class PDFReader:
 
         # Keyword-based detection for common headings
         heading_keywords = [
-            'requirements', 'admission', 'application', 'deadline',
-            'english proficiency', 'test scores', 'documents',
-            'eligibility', 'prerequisites', 'contact'
+            "requirements",
+            "admission",
+            "application",
+            "deadline",
+            "english proficiency",
+            "test scores",
+            "documents",
+            "eligibility",
+            "prerequisites",
+            "contact",
         ]
 
         text_lower = text.lower()
@@ -405,7 +450,7 @@ class PDFReader:
 
         for segment, score in scored_segments:
             # Create a normalized version for duplicate detection
-            normalized_text = ' '.join(segment.text.split()).lower()[:100]
+            normalized_text = " ".join(segment.text.split()).lower()[:100]
 
             if normalized_text not in seen_texts:
                 seen_texts.add(normalized_text)
@@ -425,13 +470,13 @@ class PDFReader:
 
         # Pattern matching
         patterns = [
-            r'\btoefl\s+\d{2,3}\b',  # TOEFL scores
-            r'\bielts\s+\d\.\d\b',   # IELTS scores
-            r'\bgre\s+\d{3}\b',      # GRE scores
-            r'\bcode\s*:?\s*\d{4}\b', # Institution codes
-            r'\bdeadline\s*:?\s*\w+\s+\d{1,2}\b',  # Deadlines
-            r'\$\d+',                # Fees
-            r'\bgpa\s+\d\.\d\b'      # GPA requirements
+            r"\btoefl\s+\d{2,3}\b",  # TOEFL scores
+            r"\bielts\s+\d\.\d\b",  # IELTS scores
+            r"\bgre\s+\d{3}\b",  # GRE scores
+            r"\bcode\s*:?\s*\d{4}\b",  # Institution codes
+            r"\bdeadline\s*:?\s*\w+\s+\d{1,2}\b",  # Deadlines
+            r"\$\d+",  # Fees
+            r"\bgpa\s+\d\.\d\b",  # GPA requirements
         ]
 
         for pattern in patterns:
@@ -462,7 +507,7 @@ async def main():
         "TOEFL minimum score of 100 required for international students",
         "Application deadlines: Fall - January 15, Spring - October 1",
         "Admission Requirements",
-        "Random text about campus life and dining options"
+        "Random text about campus life and dining options",
     ]
 
     print("\n=== Relevance Scoring Test ===")
@@ -473,4 +518,5 @@ async def main():
 
 if __name__ == "__main__":
     import asyncio
+
     asyncio.run(main())
